@@ -4,7 +4,7 @@ Nexus draft (UNPUBLISHED, set up 2026-11-26): https://www.nexusmods.com/games/st
   done: name, summary, category Gameplay, version 0.40 (set 0.46 before upload), description (BBCode below), tags Gameplay + Sexualised (adult),
   AI-Generated (content + media) with a note, 3 gallery images, requirement Stellar Blade UE4SS (RevOGUwU) with note,
   third-party content: no, credits, recommended permissions. Open: Files tab (needs the release zip), header banner (optional).
-Description updated locally 2026-11-27 for 0.49 (not yet synced to Nexus; version was 0.46, performance line, Requirements as edited on Nexus).
+Live on Nexus 2026-11-27: file SBCollide 0.49 (uploaded by the author), mod version 0.49, description and changelog synced (version was 0.46, performance line, Requirements as edited on Nexus).
 
 --- Title ---
 SBCollide - Live Body Collision for Scenes
