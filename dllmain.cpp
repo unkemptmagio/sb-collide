@@ -1,4 +1,4 @@
-// SBCollide v0.47: live soft press (G4) + hard separation in the final pose (G5/G6) for Stellar Blade (UE4SS C++ mod).
+// SBCollide v0.48: live soft press (G4) + hard separation in the final pose (G5/G6) for Stellar Blade (UE4SS C++ mod).
 // Every frame (Eve's actor tick): the partner's hands, forearms, head, chest, pelvis and legs, plus Eve's own hands, are
 // spheres; where one overlaps one of Eve's soft areas (breasts, butt pads, thighs), that area's SpringBone is pushed out of
 // it (clamped per area, smoothed in time, stiffness lowered only while pressed). Works for any scene and any spawner: the
@@ -70,8 +70,11 @@ static constexpr const wchar_t* CFG_DEFAULTS =
     L"\n# partners: anyone this close to Eve with a body collision shape takes part\n"
     L"participant_cm = 200\npartner_moves = 1\nshape_pad_cm = 8\nsoft_press_partners = 1\nsoft_max_cm = 4\nsoft_rate = 20\n"
     L"\n# 1 = dents ring out like a spring (rebound); shapes of Adam fitted to his bones; creatures (CH_M_*) collide and press only\n"
-    L"press_spring = 1\nshape_fit = 1\ncreature_profile = 1\n";
-static constexpr float FIT_OK_CM = 3.0f, STIFF_PRESS = 20.0f, TEST_PUSH_CM = 4.0f, PARTNER_CM = 300.0f;
+    L"press_spring = 1\nshape_fit = 1\ncreature_profile = 1\n"
+    L"\n# breast shaking tests (KI-1): spring stiffness of a pressed soft area (stock game 400; 20 = softest), how far past the dent it may travel (cm),\n"
+    L"# trace = 1 writes ~30 s of per-frame press values to SBCollide.log (re-armed by Ctrl+Shift+F9)\n"
+    L"press_stiff = 20\npress_travel_cm = 0.5\ntrace = 0\n";
+static constexpr float FIT_OK_CM = 3.0f, TEST_PUSH_CM = 4.0f, PARTNER_CM = 300.0f;
 
 struct Cfg
 {   // config.txt next to the mod's dlls folder; written with these defaults when missing
@@ -102,6 +105,8 @@ struct Cfg
     bool press_spring = true;                                    // dents ring out like a spring (rebound) + smooth cap; 0 = v0.46 exponential follow + hard cap
     bool shape_fit = true;                                       // participants sharing Eve's physics asset (Adam): shapes stretched by bone length ratios
     bool creature_profile = true;                                // CH_M_* creatures: collide + press only (no pose edit), Eve's shapes scaled when no physics asset
+    float press_stiff = 20.0f, press_travel_cm = 0.5f;           // v0.48 (KI-1): stiffness of a fully pressed area (was the STIFF_PRESS constant), MaxDisplacement margin past the dent
+    bool trace = false;                                          // v0.48: ~30 s of per-frame breast press values in SBCollide.log
 };
 
 struct Weak
@@ -195,6 +200,7 @@ class SBCollide : public CppUserModBase
     std::vector<int> parent; std::vector<StringType> boneNames;
     Xf *editBuf = nullptr, *editBuf2 = nullptr; std::vector<Xf> savedCS, savedCS2;   // this frame's edit, restored after render
     UFunction *fnRelGet = nullptr, *fnRelSet = nullptr, *fnSockBone = nullptr;
+    int traceLeft = 0;   // v0.48: frames of breast press trace still to write (trace = 1 arms 1800)
     uint64_t frameNo = 0, editedFrame = ~0ull, lastFrameLog = 0; int edits = 0, childUpdates = 0;
     Weak ticker; std::chrono::steady_clock::time_point lastSpawnTry{};
 
@@ -688,12 +694,14 @@ class SBCollide : public CppUserModBase
             else if (k == L"soft_rate") cfg.soft_rate = x;
             else if (k == L"press_spring") cfg.press_spring = x != 0; else if (k == L"shape_fit") cfg.shape_fit = x != 0;
             else if (k == L"creature_profile") cfg.creature_profile = x != 0;
+            else if (k == L"press_stiff") cfg.press_stiff = x; else if (k == L"press_travel_cm") cfg.press_travel_cm = x;
+            else if (k == L"trace") { cfg.trace = x != 0; traceLeft = cfg.trace ? 1800 : 0; }
             return true;
         };
         // sanity limits (far above every tuned value): a typo like strength = 1000 is clamped AND reported instead of wrecking the pose
         static const std::map<std::wstring, float> LIM = {{L"strength", 10}, {L"radius_scale", 5}, {L"hand_radius", 20}, {L"max_breast", 20}, {L"max_hip", 20}, {L"max_thigh", 20},
             {L"rate_in", 200}, {L"rate_out", 200}, {L"sep_strength", 10}, {L"sep_rate", 100}, {L"max_spine_deg", 45}, {L"max_head_deg", 60}, {L"head_pin_cm", 200}, {L"pin_dist", 50},
-            {L"max_reach_cm", 50}, {L"arm_swivel_deg", 180}, {L"leg_swivel_deg", 180}, {L"swivel_speed_deg", 720}, {L"participant_cm", 2000}, {L"shape_pad_cm", 30}, {L"soft_max_cm", 20}, {L"soft_rate", 200}};
+            {L"max_reach_cm", 50}, {L"arm_swivel_deg", 180}, {L"leg_swivel_deg", 180}, {L"swivel_speed_deg", 720}, {L"participant_cm", 2000}, {L"shape_pad_cm", 30}, {L"soft_max_cm", 20}, {L"soft_rate", 200}, {L"press_stiff", 1000}, {L"press_travel_cm", 10}};
         auto rep = obs::parseConfig(text, setter, 10000.0f, [](const std::wstring& k) { auto it = LIM.find(k); return it == LIM.end() ? 0.0f : it->second; });
         // keys missing from an older config keep their Cfg{} defaults (no appending: the file stays the user's)
         for (auto& c : partnerCols) if (c.hand) c.radius = cfg.hand_radius;
@@ -1342,7 +1350,7 @@ class SBCollide : public CppUserModBase
     std::wstring pressStep(Press& P, const std::vector<std::pair<V3, float>>& cols, float dt, bool test)
     {   // push each soft area's spring out of the colliders: write its simulated location, stiffen it while pressed
         Rigid T{}; bool ok = fitFrame(P, T);
-        std::wstring report;
+        std::wstring report, traceBuf; const bool traceOn = cfg.trace && traceLeft > 0 && &P == &ep;   // v0.48 trace: Eve only
         for (auto& s : P.softs)
         {
             if (s.off < 0) continue;
@@ -1383,11 +1391,18 @@ class SBCollide : public CppUserModBase
             float m = len(s.smooth);
             if (!ok || (m < 0.05f && (!cfg.press_spring || pm::spring_rest(s.sp, want)))) { restore(P, s); continue; }
             if (!s.saved) { s.sMax = maxd(P, s.off); s.sStiff = stiff(P, s.off); s.saved = true; }
-            maxd(P, s.off) = std::max(s.sMax, m + 0.5f);
-            stiff(P, s.off) = s.sStiff + (STIFF_PRESS - s.sStiff) * std::min(1.0f, m / 1.0f);
+            maxd(P, s.off) = std::max(s.sMax, m + cfg.press_travel_cm);
+            stiff(P, s.off) = s.sStiff + (cfg.press_stiff - s.sStiff) * std::min(1.0f, m / 1.0f);
             sloc(P, s.off) = apply(T, pp + s.smooth);
             svel(P, s.off) = {0, 0, 0};
+            if (traceOn && std::wstring_view(s.bone).find(L"Breast") != std::wstring_view::npos)
+                traceBuf += std::format(L" | {} want {:.2f} dent {:.2f} v {:.1f} stiff {:.0f} max {:.2f}", s.bone, len(want), m, len(s.sp.v), stiff(P, s.off), maxd(P, s.off));
             if (cfg.log) report += std::format(L"{} {:.1f}cm  ", s.bone, m);   // only printed with log = 1
+        }
+        if (traceOn)
+        {   // one line per frame (the dt that drives the spring in ms), then stop by itself after the armed frames
+            flog.line(std::format(STR("[SBCollide] TR f {} dt {:.1f}ms{}"), frameNo, dt * 1000.0f, traceBuf));
+            if (--traceLeft == 0) flog.line(STR("[SBCollide] TR done (trace window over; Ctrl+Shift+F9 with trace = 1 arms it again)"));
         }
         return report;
     }
@@ -1486,7 +1501,7 @@ public:
 
     SBCollide() : CppUserModBase()
     {
-        ModName = STR("SBCollide"); ModVersion = STR("0.47"); ModAuthors = STR("sb-skyrim-anims");
+        ModName = STR("SBCollide"); ModVersion = STR("0.48"); ModAuthors = STR("sb-skyrim-anims");
         ModDescription = STR("Live body collision for Stellar Blade scenes: soft parts give way, bodies lean out of each other");
         // soft areas: sphere center in the PARENT bone's space + p90 radius, measured on CH_P_EVE_InnerSuit (2026-11-23)
         softDefs = {
@@ -1599,7 +1614,7 @@ public:
         {   int bad = 0; for (auto id : hookIds) bad += id == Hook::ERROR_ID;
             if (bad) Output::send<LogLevel::Error>(STR("[SBCollide] ERROR {} of {} hooks failed to register: the mod will do nothing. Host build problem? log: {}\n"), bad, hookIds.size(), logPath);
             else Output::send<LogLevel::Verbose>(STR("[SBCollide] {} hooks registered (actor tick pre, engine tick post, actor tick post) + 5 hotkeys\n"), hookIds.size()); }
-        Output::send<LogLevel::Verbose>(STR("[SBCollide] v0.47 loaded ({}):Ctrl+Shift+F7 collisions, F8 test press, F9 reload config, F10 spine bend test, F11 separation\n"), cfgPath);
+        Output::send<LogLevel::Verbose>(STR("[SBCollide] v0.48 loaded ({}):Ctrl+Shift+F7 collisions, F8 test press, F9 reload config, F10 spine bend test, F11 separation\n"), cfgPath);
     }
 
     static void start_mod_anchor() {}

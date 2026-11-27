@@ -25,3 +25,9 @@ Experiment (no rebuild; Ctrl+Shift+F9 reloads `config.txt`), same scene, 30 s ea
 Attach `SBCollide.log` for each run (rows `pressing:`; with `log = 1`).
 
 Next step if A/B point at the press: add a config key for `STIFF_PRESS` (and a lower `MaxDisplacement` margin), plus a per-frame press/dt trace in the log, then tune. Not done.
+
+### v0.48 knobs for the same experiment (defaults = old behaviour)
+- D: `press_stiff = 400` (stock stiffness, press no longer softens the spring) and/or `press_travel_cm = 0` (no extra travel past the dent). Shaking gone -> candidate 1 confirmed.
+- E: `trace = 1`, Ctrl+Shift+F9, play 30 s, attach `SBCollide.log`: the `TR f <frame> dt <ms> | Ab-L-Breast want .. dent .. v .. stiff .. max ..` lines show whether
+  `want` flickers around the cap (candidate 2), `dt` jumps (frame-time modulation), or `dent` rings with no input change (candidate 4 / 1).
+
