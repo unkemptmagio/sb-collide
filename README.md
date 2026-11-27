@@ -7,7 +7,7 @@ UE4SS C++ mod. Companion of [skyrim-to-stellar-blade](https://github.com/unkempt
 > ## Tested version - read this first
 > **Built for and tested with exactly one UE4SS build: RevOG SB-UE4SS 1.3** (`UE4SS.dll` SHA-256 `E0CC51CE5B47D5BE82194510B0B4B4054DD15CE0322A983655A022F92D27DABE`,
 > `UE4SS.log` shows `Git SHA #08a0733`). Other builds are unsupported; the mod logs a warning when the hash differs.
-> **v0.47 is built but NOT yet tested in game** (v0.46 is the last version verified in game, 2026-11-26).
+> **v0.49 tested in game 2026-11-27** with Eve + Tachy (soft press, F7 / F11 toggles, breast shaking fixed, no faults). Adam shape fitting and the creature profile (new in 0.47) are not tested in game yet.
 
 ## Build
 Copy `config.example.json` to `config.json` (set `sb_game`), then `powershell -File build.ps1` (`-NoInstall` to only build).

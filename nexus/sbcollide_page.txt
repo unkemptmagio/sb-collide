@@ -4,13 +4,13 @@ Nexus draft (UNPUBLISHED, set up 2026-11-26): https://www.nexusmods.com/games/st
   done: name, summary, category Gameplay, version 0.40 (set 0.46 before upload), description (BBCode below), tags Gameplay + Sexualised (adult),
   AI-Generated (content + media) with a note, 3 gallery images, requirement Stellar Blade UE4SS (RevOGUwU) with note,
   third-party content: no, credits, recommended permissions. Open: Files tab (needs the release zip), header banner (optional).
-Live draft synced 2026-11-26 (version 0.46, performance line, Requirements as edited on Nexus).
+Description updated locally 2026-11-27 for 0.49 (not yet synced to Nexus; version was 0.46, performance line, Requirements as edited on Nexus).
 
 --- Title ---
 SBCollide - Live Body Collision for Scenes
 
 --- Category / flags ---
-Category: Gameplay (or Animations)      Adult content: yes (made for paired scenes)      Version: 0.46 beta
+Category: Gameplay (or Animations)      Adult content: yes (made for paired scenes)      Version: 0.49 beta
 Requirements: UE4SS - SB-UE4SS 1.3 by RevOGUwU. On Nexus also listed, note "Optional:": Skyrim Port - Leito, Leito Rough, Billyy (added 2026-11-26)
 Tags: Physics, Animation, UE4SS
 
@@ -27,7 +27,7 @@ Animations for two characters are made with one specific pair of bodies in mind.
 
 SBCollide watches both bodies while the scene plays and fixes that on the spot, the way real bodies would react:
 [list]
-[*][b]Soft parts give way.[/b] When a hand or a body presses on Eve's chest, hips or thighs, they squash a little and spring back afterwards, using the game's own jiggle physics. Tachy gets the same treatment.
+[*][b]Soft parts give way.[/b] When a hand or a body presses on Eve's chest, hips or thighs, they dent a little and spring back afterwards. Eve's breasts are dented in the final pose, after the game's own jiggle has run, so their normal jiggle stays and they do not shake (0.49). Tachy gets the same treatment.
 [*][b]Bodies make room.[/b] If two bodies overlap, both characters lean, bend their back or neck, or move an arm or leg just enough to rest against each other instead of clipping through.
 [*][b]Touches stay touches.[/b] A hand that is meant to hold something keeps holding it, and feet stay planted on the floor.
 [*][b]Nothing to set up.[/b] It works on any scene, from any animation pack, as soon as it is installed. You don't need to change anything in your scene mods.
@@ -36,13 +36,14 @@ It does not rewrite the animation: the motion stays the author's, SBCollide only
 
 [size=4][b]Results[/b][/size]
 Measured on 253 scenes of the Skyrim Port packs: about [b]half as much body overlap[/b] on average than the animations alone. Most scenes look clearly better; in a small number (about 1 in 7 in the test) the correction does not help and a few get slightly worse.
-Performance: about [b]0.2-0.3 ms per frame[/b] in a two-character scene (measured in game), plus one short ~5 ms step every 2 seconds when it checks who is near Eve.
+Performance (measured in game, 0.49, Eve + Tachy): about [b]0.3 ms per frame[/b] on average, peaks around 3 ms, never over 8 ms in the test. The search for who is near Eve is spread over several frames, so there is no periodic hitch.
 
 [size=4][b]What works with it[/b][/size]
 [list]
 [*]Eve with Adam, Tachy or other human characters near her (anyone within about 2 m with a body collision shape)
 [*]Any scene player: ATOOL / PEFA scene packs, including Skyrim Port - Leito and Billyy
 [*]Solo scenes: Eve's own hands press her soft areas
+[*]Creatures such as Naytiba: they collide and press only (they are not moved). Experimental, not tested in game yet
 [/list]
 
 [size=4][b]Requirements[/b][/size]
@@ -74,6 +75,7 @@ The defaults are tuned on all 253 test scenes; you shouldn't need to change them
 [*][b]max_breast[/b], [b]max_hip[/b], [b]max_thigh[/b]: how far soft parts may be pushed in (cm); [b]strength[/b] scales every push (1.0 = normal)
 [*][b]rate_out[/b]: how fast a soft part springs back (lower = slower, calmer)
 [*][b]separation[/b]: 0 turns the leaning / bending off
+[*][b]press_pose[/b]: 1 (default) dents Eve's breasts in the final pose (no shaking); 0 uses the old method. The old method is also used while Ctrl+Shift+F11 has the body movement off, and it can shake
 [*][b]max_spine_deg[/b], [b]max_head_deg[/b]: the most the back / neck may bend
 [*][b]log[/b]: 0 (default) keeps the log quiet; 1 writes a status line every second to UE4SS.log, including what SBCollide costs per frame (for bug reports)
 [/list]
@@ -81,11 +83,21 @@ The defaults are tuned on all 253 test scenes; you shouldn't need to change them
 [size=4][b]Known issues[/b][/size]
 [list]
 [*]Some scenes still clip: the correction is gentle by design (small bends), so very off animations stay partly off.
+[*]Adam's body shapes are fitted to his skeleton and creature partners get a simple profile (both new in 0.47). Neither is tested in game yet.
+[*]With a body mod that makes the breasts much bigger (for example the Breasts Large slider of Fantasy Nude Body) the dent is the same size as on the normal body, so a partner can still look partly inside.
 [*]If the camera keeps the partner fully off screen, he stops counting until he is on screen again (this filters out the hidden partners that scene mods leave behind).
 [/list]
 
-[size=4][b]Bug reports[/b][/size]
-Set [b]log = 1[/b] in config.txt, play the scene, then post the scene (pack and slot number), what looks wrong, and the [i]UE4SS.log[/i] file.
+[size=4][b]If something goes wrong[/b][/size]
+The mod keeps its own log: [i]SB/Binaries/Win64/ue4ss/Mods/SBCollide/SBCollide.log[/i] (older lines in SBCollide.log.1). The same lines, starting with [SBCollide], are also in [i]SB/Binaries/Win64/ue4ss/UE4SS.log[/i].
+[list]
+[*]When it works you see, a few seconds after the game starts: a line saying the host UE4SS is the tested build, a [i]config[/i] line (a mistake in config.txt is named there) and "v0.49 loaded". During play a [i]health[/i] line appears every 30 seconds.
+[*]In a scene, "participants 1" in that line means the partner was found; "participants 0" with a scene running means he was not.
+[*]Look for: "waiting for ...", [b]WARN[/b], [b]EXCEPTION[/b] (an error was caught and counted), [b]DISABLED[/b] (the mod switched itself off after repeated errors; Ctrl+Shift+F7 turns it on again).
+[*]To report: set [b]log = 1[/b] in config.txt, press Ctrl+Shift+F9, play the scene for about 30 seconds, then post SBCollide.log, the scene (pack and slot number) and what looks wrong. For a breast problem also add [b]trace = 1[/b] and press Ctrl+Shift+F9 again.
+[*]Privacy: the log contains the folder paths of your game (they can include your Windows user name), mod file names and your Windows version, no passwords or account data. Replace the user name with USER before posting if you like.
+[*]Switch the mod off without uninstalling: Ctrl+Shift+F7, or [b]enabled = 0[/b] in config.txt.
+[/list]
 
 [size=4][b]Credits[/b][/size]
 [list]
@@ -96,6 +108,7 @@ Set [b]log = 1[/b] in config.txt, play the scene, then post the scene (pack and 
 [size=4][b]AI assistance[/b][/size]
 SBCollide (the collision code, the offline tuning tools and this page) was written with AI assistance (Claude by Anthropic). No AI-generated art, animation or voice is included.
 
+
 --- Images ---
 images/01_main.png       main image / thumbnail (1920x1080, safe area centred for the Nexus tile crop)
 images/02_how_it_works.png  the three things it does
@@ -103,9 +116,16 @@ images/03_results.png    before / after overlap numbers
 All three are drawn diagrams (no game assets, no nudity), safe for the default gallery.
 
 --- Files tab ---
-Main file: "SBCollide" 0.46 beta (plugin/SBCollide/release/SBCollide_0.46.zip, built 2026-11-26)
+Main file: "SBCollide" 0.49 beta (plugin/SBCollide/release/SBCollide_0.49.zip, built 2026-11-27)
   Archive: SBCollide_<version>.zip  (SB/Binaries/Win64/ue4ss/Mods/SBCollide/{dlls/main.dll, enabled.txt} + README.txt; no config.txt: the mod writes the tuned defaults on first start, and an update never overwrites the user's settings)
 
 --- Permissions tab (suggested) ---
 Upload to other sites: no. Modify and re-upload: ask first. Use in other mods: yes with credit (source on GitHub).
 AI content: tick "Uses AI-assisted tools" if the form asks.
+
+
+--- Changelog (Files tab, 0.49) ---
+0.49: Eve's breasts no longer shake in scenes: they are dented in the final pose instead of fighting the game's own breast spring (new key press_pose). Softer, springier dents (press_spring).
+Adam's collision shapes are fitted to his skeleton; creature partners (Naytiba) collide and press only. Fingers join the hand push; a straight-limb bug fixed: offline overlap 59,418 -> 57,790 on 253 scenes.
+Partner search spread over frames (no periodic hitch). Own log file SBCollide.log, startup identity line, health line every 30 s, errors caught and counted.
+Not tested in game yet: Adam shape fitting and the creature profile. Update: copy over the old files; config.txt is kept (new keys use their defaults).
