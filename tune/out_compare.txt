@@ -1,0 +1,2 @@
+{"max_reach_cm": 4}                      obj 0.7253  overlap 72596  worse 39 (>100: 9, max 598)
+{"max_reach_cm": 4, "pad": 13}           obj 0.7137  overlap 66041  worse 42 (>100: 8, max 536)

@@ -1,0 +1,77 @@
+[center][size=5][b]SBCollide[/b][/size]
+[size=4]Live body collision for Stellar Blade scenes[/size]
+[i]Bodies that touch instead of passing through each other[/i][/center]
+
+[size=4][b]What it does, in plain words[/b][/size]
+Animations for two characters are made with one specific pair of bodies in mind. Play them on Eve and her partner and arms, chests and hips often sink into the other body: a hand vanishes inside a hip, a chest pokes through a back.
+
+SBCollide watches both bodies while the scene plays and fixes that on the spot, the way real bodies would react:
+[list]
+[*][b]Soft parts give way.[/b] When a hand or a body presses on Eve's chest, hips or thighs, they squash a little and spring back afterwards, using the game's own jiggle physics. Tachy gets the same treatment.
+[*][b]Bodies make room.[/b] If two bodies overlap, both characters lean, bend their back or neck, or move an arm or leg just enough to rest against each other instead of clipping through.
+[*][b]Touches stay touches.[/b] A hand that is meant to hold something keeps holding it, and feet stay planted on the floor.
+[*][b]Nothing to set up.[/b] It works on any scene, from any animation pack, as soon as it is installed. You don't need to change anything in your scene mods.
+[/list]
+It does not rewrite the animation: the motion stays the author's, SBCollide only nudges the bodies where they collide. It also cannot fix every scene: when an animation is very far off, it reduces the clipping but some will remain.
+
+[size=4][b]Results[/b][/size]
+Measured on 253 scenes of the Skyrim Port packs: about [b]half as much body overlap[/b] on average than the animations alone. Most scenes look clearly better; in a small number (about 1 in 7 in the test) the correction does not help and a few get slightly worse.
+Performance: about [b]0.2-0.3 ms per frame[/b] in a two-character scene (measured in game), plus one short ~5 ms step every 2 seconds when it checks who is near Eve.
+
+[size=4][b]What works with it[/b][/size]
+[list]
+[*]Eve with Adam, Tachy or other human characters near her (anyone within about 2 m with a body collision shape)
+[*]Any scene player: ATOOL / PEFA scene packs, including Skyrim Port - Leito and Billyy
+[*]Solo scenes: Eve's own hands press her soft areas
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*][b]UE4SS: SB-UE4SS 1.3 by RevOGUwU[/b] (the Stellar Blade UE4SS build most mods use). Other UE4SS versions are not supported: the public UE4SS 3.0.1 will not load it.  UE4SS 4.0.0 compatible.
+[/list]
+
+[size=4][b]Installation[/b][/size]
+Install with Vortex, or copy the [i]SB[/i] folder from the archive into your game folder (the one that contains [i]SB[/i]). Start the game.
+[code]
+SB/Binaries/Win64/ue4ss/Mods/SBCollide/dlls/main.dll
+SB/Binaries/Win64/ue4ss/Mods/SBCollide/enabled.txt
+[/code]
+The settings file [i]config.txt[/i] is created next to them the first time you start the game.
+To check it loaded, open [i]SB/Binaries/Win64/ue4ss/UE4SS.log[/i] and look for "[SBCollide] v... loaded".
+Uninstall: delete the [i]SBCollide[/i] folder.
+
+[size=4][b]Hotkeys[/b][/size]
+[list]
+[*][b]Ctrl+Shift+F7[/b]: collisions on / off (compare with and without)
+[*][b]Ctrl+Shift+F11[/b]: body movement (leaning / bending) on / off, Eve's soft parts stay on
+[*][b]Ctrl+Shift+F9[/b]: reload config.txt after editing it
+[*]Ctrl+Shift+F8 and Ctrl+Shift+F10 are test keys for debugging (a fixed test push / bend): you can ignore them
+[/list]
+
+[size=4][b]Settings (config.txt)[/b][/size]
+The defaults are tuned on all 253 test scenes; you shouldn't need to change them. The useful ones:
+[list]
+[*][b]max_breast[/b], [b]max_hip[/b], [b]max_thigh[/b]: how far soft parts may be pushed in (cm); [b]strength[/b] scales every push (1.0 = normal)
+[*][b]rate_out[/b]: how fast a soft part springs back (lower = slower, calmer)
+[*][b]separation[/b]: 0 turns the leaning / bending off
+[*][b]max_spine_deg[/b], [b]max_head_deg[/b]: the most the back / neck may bend
+[*][b]log[/b]: 0 (default) keeps the log quiet; 1 writes a status line every second to UE4SS.log, including what SBCollide costs per frame (for bug reports)
+[/list]
+
+[size=4][b]Known issues[/b][/size]
+[list]
+[*]Some scenes still clip: the correction is gentle by design (small bends), so very off animations stay partly off.
+[*]If the camera keeps the partner fully off screen, he stops counting until he is on screen again (this filters out the hidden partners that scene mods leave behind).
+[/list]
+
+[size=4][b]Bug reports[/b][/size]
+Set [b]log = 1[/b] in config.txt, play the scene, then post the scene (pack and slot number), what looks wrong, and the [i]UE4SS.log[/i] file.
+
+[size=4][b]Credits[/b][/size]
+[list]
+[*]UE4SS: the RE-UE4SS team, and RevOGUwU for the Stellar Blade build
+[*]ATOOL, PEFA and PELA: their authors
+[/list]
+
+[size=4][b]AI assistance[/b][/size]
+SBCollide (the collision code, the offline tuning tools and this page) was written with AI assistance (Claude by Anthropic). No AI-generated art, animation or voice is included.

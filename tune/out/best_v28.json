@@ -1,0 +1,12 @@
+{
+ "sep_strength": 1.5,
+ "sep_rate": 6,
+ "max_spine_deg": 8,
+ "max_head_deg": 30,
+ "pin_dist": 3,
+ "max_reach_cm": 4,
+ "arm_swivel_deg": 80,
+ "leg_swivel_deg": 30,
+ "swivel_speed_deg": 45,
+ "pad": 13
+}

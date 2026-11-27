@@ -1,0 +1,81 @@
+253 scenes prepared (1 s)
+default objective 0.9307
+  round 0 sep_strength=0.6 -> 0.9783
+  round 0 sep_strength=0.8 -> 0.9244  *
+  round 0 sep_strength=1 -> 0.9307
+  round 0 sep_strength=1.25 -> 0.9058  *
+  round 0 sep_strength=1.5 -> 0.8636  *
+  round 0 sep_rate=6 -> 0.7725  *
+  round 0 sep_rate=12 -> 0.8636
+  round 0 sep_rate=20 -> 0.9381
+  round 0 sep_rate=30 -> 0.9752
+  round 0 max_spine_deg=8 -> 0.7466  *
+  round 0 max_spine_deg=12 -> 0.7725
+  round 0 max_spine_deg=18 -> 0.7667
+  round 0 max_spine_deg=25 -> 0.7721
+  round 0 max_head_deg=10 -> 0.7537
+  round 0 max_head_deg=30 -> 0.7390  *
+  round 0 arm_swivel_deg=25 -> 0.7432
+  round 0 arm_swivel_deg=60 -> 0.7380  *
+  round 0 arm_swivel_deg=80 -> 0.7378  *
+  round 0 leg_swivel_deg=15 -> 0.7101  *
+  round 0 leg_swivel_deg=30 -> 0.7378
+  round 0 leg_swivel_deg=45 -> 0.7342
+  round 0 leg_swivel_deg=60 -> 0.7364
+  round 0 max_reach_cm=4 -> 0.7387
+  round 0 max_reach_cm=12 -> 0.7138
+  round 0 max_reach_cm=16 -> 0.7138
+  round 0 pin_dist=2 -> 0.7113
+  round 0 pin_dist=5 -> 0.7096  *
+  round 0 swivel_speed_deg=45 -> 0.6887  *
+  round 0 swivel_speed_deg=90 -> 0.7064
+  round 0 swivel_speed_deg=180 -> 0.7113
+  round 0 swivel_speed_deg=360 -> 0.7109
+  round 0 pad=3 -> 0.7581
+  round 0 pad=8 -> 0.6719  *
+  round 0 pad=10 -> 0.7130
+  round 0 pad=13 -> 0.6794
+  round 1 sep_strength=0.6 -> 0.7893
+  round 1 sep_strength=0.8 -> 0.7462
+  round 1 sep_strength=1 -> 0.6966
+  round 1 sep_strength=1.25 -> 0.6795
+  round 1 sep_rate=12 -> 0.7133
+  round 1 sep_rate=20 -> 0.7487
+  round 1 sep_rate=30 -> 0.7670
+  round 1 max_spine_deg=12 -> 0.7171
+  round 1 max_spine_deg=18 -> 0.7919
+  round 1 max_spine_deg=25 -> 0.8033
+  round 1 max_head_deg=10 -> 0.6707  *
+  round 1 max_head_deg=20 -> 0.6752
+  round 1 max_head_deg=30 -> 0.6719
+  round 1 arm_swivel_deg=25 -> 0.6845
+  round 1 arm_swivel_deg=40 -> 0.6807
+  round 1 arm_swivel_deg=60 -> 0.6738
+  round 1 leg_swivel_deg=30 -> 0.6765
+  round 1 leg_swivel_deg=45 -> 0.6769
+  round 1 leg_swivel_deg=60 -> 0.6789
+  round 1 max_reach_cm=4 -> 0.7448
+  round 1 max_reach_cm=12 -> 0.6856
+  round 1 max_reach_cm=16 -> 0.6856
+  round 1 pin_dist=2 -> 0.6713
+  round 1 pin_dist=3 -> 0.6709
+  round 1 swivel_speed_deg=90 -> 0.6882
+  round 1 swivel_speed_deg=180 -> 0.6937
+  round 1 swivel_speed_deg=360 -> 0.6934
+  round 1 pad=3 -> 0.7597
+  round 1 pad=6 -> 0.6980
+  round 1 pad=10 -> 0.7005
+  round 1 pad=13 -> 0.6743
+# Separation solver auto-tune report
+
+Scenes: 253 (first 300 frames each). Search sample: 24 scenes.
+
+| | overlap (sum of mean per scene) | jerk (hands/feet/knees/head) | objective |
+|---|---|---|---|
+| animation only | 128441 | 53.877 | |
+| default settings | 79566 | 73.059 | 0.8503 |
+| tuned settings | 59440 | 64.414 | 0.6172 |
+
+Scenes the tuned solver makes worse than the animation: 36 (by more than 100: 8).
+
+done in 30180 s

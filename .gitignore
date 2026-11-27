@@ -1,0 +1,26 @@
+# generated and local state: never commit it
+# (config.json = local game path for build.ps1)
+config.json
+.build.lock
+*.exe
+*.obj
+*.dll
+*.zip
+*.bak
+*.log
+*.bin
+__pycache__/
+release/
+nexus/images/
+tune/cache*/
+tune/**/cache*/
+tune/shapes/
+tune/out/cache*/
+tune/out/*.csv
+tune/a1/*.bat
+tune/a1/*.sh
+tune/a1/search*.json
+tune/a1/pairs_solved.txt
+tune/a1/roles.json
+tune/out/last_run*
+tune/out/last_report*
