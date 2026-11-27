@@ -1,0 +1,27 @@
+# Known issues
+
+## KI-1: excessive breast shaking in scenes (user report, seen on 0.46 and 0.47; open, cause not confirmed)
+Reported by a user on 0.46; reproduced on 0.47 (screen recording 2026-11-27 16:03 + `SBCollide.log`), so it is NOT caused by the v0.47
+spring press (press_spring) alone.
+
+Evidence (0.47 log, Tachy scene, `participants 1` the whole time, so not the ghost-partner pile-up fixed in 0.36):
+- `Ab-L-Breast` press 3.4-3.9 cm and `Ab-R-Breast` 2.6-3.5 cm against `max_breast = 4.0` for the whole scene (every 1 s sample, over a minute):
+  the press is saturated continuously. `closest gap` is -12 cm: the animation itself overlaps the bodies by 12 cm, so the press target is always above the cap.
+- Video (4.8 s): the breast contour changes shape between consecutive 30 fps frames; the crude brightness-centroid measure is 90 % thrust (0.64 Hz),
+  so a 4.8 s clip cannot separate a ring from the thrust. A per-frame trace is needed.
+
+Mechanism candidates (pressStep, dllmain.cpp):
+1. While an area is pressed the mod sets the engine's SpringBone to `STIFF_PRESS = 20` (stock 400) and `MaxDisplacement = max(orig, dent + 0.5)` (stock 1.0 cm),
+   writes `BoneLocation` and zeroes `BoneVelocity` every frame. With the press saturated for the whole scene the breast runs 20x softer and may move 4.5 cm
+   under the thrust acceleration: a floppy spring, not a dent. Present since v0.2 (stiffness 20 was chosen because 400 pulled the bone back between our writes).
+2. Target flicker at the cap: contacts come and go every thrust while the target is far above the cap.
+3. Another mod rewriting the same SpringBone nodes (the CPS `jiggle_control` plugin does, see PLUGIN_PLAN) fighting our writes.
+4. (0.47 only, adds to the above) breast spring 5 Hz / zeta 0.45 rings ~0.8 cm after each release.
+
+Experiment (no rebuild; Ctrl+Shift+F9 reloads `config.txt`), same scene, 30 s each:
+- A: Ctrl+Shift+F7 (collisions off). Shaking gone -> SBCollide is the cause (go to B). Still there -> game/other mod (check jiggle mods), not us.
+- B: collisions on, `max_breast = 0` (press off, separation stays). Gone -> the press; still there -> separation / pose edit.
+- C: `press_spring = 0` (v0.46 filter). Gone -> candidate 4; still there -> candidate 1-3.
+Attach `SBCollide.log` for each run (rows `pressing:`; with `log = 1`).
+
+Next step if A/B point at the press: add a config key for `STIFF_PRESS` (and a lower `MaxDisplacement` margin), plus a per-frame press/dt trace in the log, then tune. Not done.
