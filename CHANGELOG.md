@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.49 (2026-11-27, built, not installed, not tested in game)
+## 0.49 (2026-11-27, installed; KI-1 breast shaking confirmed fixed in game)
 - KI-1 fix attempt: Eve's breasts are now dented by editing the final pose (after the game's breast springs ran), like the partners, instead of
   overwriting the SpringBone state every frame (which fought the game's own spring and shook). New key `press_pose` (default 1; needs
   separation = 1, with separation off the old spring-write path is used; 0 = always the old way). The spring node keeps its stock values.

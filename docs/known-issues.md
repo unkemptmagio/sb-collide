@@ -1,6 +1,8 @@
 # Known issues
 
-## KI-1: excessive breast shaking in scenes (user report, seen on 0.46 and 0.47; open, cause not confirmed)
+## KI-1: excessive breast shaking in scenes (user report, seen on 0.46 and 0.47) - FIXED in 0.49 (confirmed in game 2026-11-27)
+
+**Fixed in 0.49:** Eve's breasts are dented in the final pose (`press_pose = 1`, default) instead of overwriting the game's SpringBone state every frame, so the two no longer fight. Trace of the fixed build: all frames in POSE mode, dent smooth (largest step 0.05 cm/frame), no faults. Details of the investigation follow.
 Reported by a user on 0.46; reproduced on 0.47 (screen recording 2026-11-27 16:03 + `SBCollide.log`), so it is NOT caused by the v0.47
 spring press (press_spring) alone.
 
