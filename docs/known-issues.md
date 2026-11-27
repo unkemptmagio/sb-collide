@@ -31,3 +31,11 @@ Next step if A/B point at the press: add a config key for `STIFF_PRESS` (and a l
 - E: `trace = 1`, Ctrl+Shift+F9, play 30 s, attach `SBCollide.log`: the `TR f <frame> dt <ms> | Ab-L-Breast want .. dent .. v .. stiff .. max ..` lines show whether
   `want` flickers around the cap (candidate 2), `dt` jumps (frame-time modulation), or `dent` rings with no input change (candidate 4 / 1).
 
+### Findings 2026-11-27 (evening) and the 0.49 change
+- F7 (all off) and `max_breast = 0` end the shaking; F11 (body bending off) does not. Eve's breast press is the trigger.
+- Trace (stiffness 400, travel 0.5 and 0): the dent we write is smooth, no flicker at the cap, no ringing, identical in both runs. `press_stiff` made no
+  visible difference. `press_travel_cm = 0` made the shaking intermittent instead of constant: the game's spring limit decides how much it moves around our
+  held position. Conclusion: writing the spring state every frame fights the game's spring.
+- 0.49 `press_pose = 1`: Eve's breasts dent in the final pose (poseEdit), spring untouched. Needs in-game confirmation: shaking gone? dent still looks right? partner contact?
+  Set `press_pose = 0` to compare with the old behaviour.
+

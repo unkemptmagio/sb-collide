@@ -1,3 +1,4 @@
+#include <algorithm>
 // check: cl /EHsc /std:c++20 test_fit.cpp && test_fit.exe   (rigid fit + collision helpers)
 #include "fit.hpp"
 #include "solver.hpp"
@@ -107,5 +108,9 @@ int main()
       P.finger_max = 0.5f; V3 h3; run(P, &h3); assert(len(h3 - h0) < 0.6f && len(h3 - h0) > 0.3f);                              // ... but only finger_max extra
       { auto far = cols; cols = {{{0, 80, -30}, {0, 80, 30}, 4.0f}}; V3 h4; P.finger_max = 99; P.pin_reach_cm = 99; run(P, &h4); cols = far; assert(near(h4, an[3].t, 1e-2f)); }   // he far away: nothing happens
       P.finger_max = 99; P.pin_reach_cm = 1.0f; run(P, &h2); assert(len(h2 - an[3].t) < 1.01f && len(h2 - an[3].t) > 0.9f); }       // pinned hand capped
+    {   // subtreeOf: a bone and every descendant, nothing else (Eve's breast press moves a breast with its children)
+      std::vector<std::wstring> nm = {L"Root", L"Chest", L"Ab-L-Breast", L"Ab-L-Tip", L"Ab-R-Breast"}; std::vector<int> par = {-1, 0, 1, 2, 1};
+      SepSolver S; S.bind(nm, par); auto sub = S.subtreeOf(2); std::sort(sub.begin(), sub.end());
+      assert(sub.size() == 2 && sub[0] == 2 && sub[1] == 3); assert(S.subtreeOf(1).size() == 4); assert(S.subtreeOf(-1).empty() && S.subtreeOf(99).empty()); }
     std::puts("ok");
 }

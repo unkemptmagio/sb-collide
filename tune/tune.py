@@ -15,7 +15,7 @@ import numpy as np
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+ROOT = os.environ.get("SB_PORT_ROOT") or os.path.abspath(os.path.join(HERE, "..", "..", "sb-skyrim-anims"))   # the port repo (tools/, work/backup_pre_solver/scenes)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import retarget as rt, hands as hd                                   # read-only use of the offline body model
 from body import _skin_n, TOL

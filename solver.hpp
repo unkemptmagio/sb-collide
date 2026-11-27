@@ -119,6 +119,14 @@ struct SepSolver
     }
     // replay this frame's ops on another copy of the pose (the game's second pose buffer)
     void mirror(Xf* o) const { for (auto& op : ops) { V3 P = o[op.pivot].t; for (int b : op.bones) { rot_about(op.q, P, o[b].q, o[b].t); o[b].t = o[b].t + op.tr; } } }
+    // bone `bi` and all its descendants (v0.49: Eve's breast press moves a breast bone with its children in the final pose)
+    std::vector<int> subtreeOf(int bi) const
+    {
+        std::vector<int> out; int n = (int)parent.size(); if (bi < 0 || bi >= n) return out;
+        std::vector<std::vector<int>> kids(n); for (int i = 0; i < n; ++i) if (parent[i] >= 0 && parent[i] != i && parent[i] < n) kids[parent[i]].push_back(i);
+        std::vector<int> st{bi}; while (!st.empty()) { int b = st.back(); st.pop_back(); out.push_back(b); for (int k : kids[b]) st.push_back(k); }
+        return out;
+    }
     void applyMove(Xf* cs, int pivot, const std::vector<int>& bones, V3 tr)
     {
         for (int b : bones) cs[b].t = cs[b].t + tr;

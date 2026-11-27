@@ -1,4 +1,4 @@
-// SBCollide v0.48: live soft press (G4) + hard separation in the final pose (G5/G6) for Stellar Blade (UE4SS C++ mod).
+// SBCollide v0.49: live soft press (G4) + hard separation in the final pose (G5/G6) for Stellar Blade (UE4SS C++ mod).
 // Every frame (Eve's actor tick): the partner's hands, forearms, head, chest, pelvis and legs, plus Eve's own hands, are
 // spheres; where one overlaps one of Eve's soft areas (breasts, butt pads, thighs), that area's SpringBone is pushed out of
 // it (clamped per area, smoothed in time, stiffness lowered only while pressed). Works for any scene and any spawner: the
@@ -73,7 +73,10 @@ static constexpr const wchar_t* CFG_DEFAULTS =
     L"press_spring = 1\nshape_fit = 1\ncreature_profile = 1\n"
     L"\n# breast shaking tests (KI-1): spring stiffness of a pressed soft area (stock game 400; 20 = softest), how far past the dent it may travel (cm),\n"
     L"# trace = 1 writes ~30 s of per-frame press values to SBCollide.log (re-armed by Ctrl+Shift+F9)\n"
-    L"press_stiff = 20\npress_travel_cm = 0.5\ntrace = 0\n";
+    L"press_stiff = 20\npress_travel_cm = 0.5\ntrace = 0\n"
+    L"\n# 1 = Eve's breasts are dented in the final pose (after the game's own breast springs ran, like the partners): no fight with the springs, no shaking.\n"
+    L"# Needs separation = 1; with separation off (Ctrl+Shift+F11) the old way (writing the spring state) is used. 0 = always the old way\n"
+    L"press_pose = 1\n";
 static constexpr float FIT_OK_CM = 3.0f, TEST_PUSH_CM = 4.0f, PARTNER_CM = 300.0f;
 
 struct Cfg
@@ -107,6 +110,7 @@ struct Cfg
     bool creature_profile = true;                                // CH_M_* creatures: collide + press only (no pose edit), Eve's shapes scaled when no physics asset
     float press_stiff = 20.0f, press_travel_cm = 0.5f;           // v0.48 (KI-1): stiffness of a fully pressed area (was the STIFF_PRESS constant), MaxDisplacement margin past the dent
     bool trace = false;                                          // v0.48: ~30 s of per-frame breast press values in SBCollide.log
+    bool press_pose = true;                                      // v0.49 (KI-1): Eve's breasts dent by editing the final pose instead of writing the SpringBone state
 };
 
 struct Weak
@@ -127,9 +131,11 @@ struct Soft
     V3 center; float radius; float Cfg::*maxPress;   // sphere in the parent bone's space, measured on the SB body mesh
     int32_t off = -1; FName parentName{}, boneName{}; int boneIdx = -1, parentIdx = -1;
     V3 smooth{0, 0, 0}; bool saved = false; float sMax = 1, sStiff = 400;
+    std::vector<int> posSub;   // v0.49: this bone + descendants in Eve's pose buffer (press_pose), filled on first use
     pm::Spring sp{}; float hz = 6.0f, zeta = 0.6f; uint8_t ignore = 0;   // press spring state, its tuning (pm::soft_tuning), collider groups this area ignores
 };
 
+inline bool isBreastSoft(const Soft& s) { return std::wstring_view(s.bone).find(L"Breast") != std::wstring_view::npos; }
 struct Ref { int32_t off; FName bone; int idx = -1; };
 struct Press   // one actor's spring-driven soft press (phase 1): its anim instance, soft springs and the spring-frame fit
 {
@@ -623,6 +629,13 @@ class SBCollide : public CppUserModBase
             std::vector<Cap> gd;   // the others' hands: never pushed away, but no bend may drive her deeper into them
             for (size_t i = 0; i < parts.size(); ++i) { for (auto& c : pcaps[i]) cols.push_back({f(c.p), f(c.q), c.r}); for (auto& c : phands[i]) gd.push_back({f(c.p), f(c.q), c.r}); if (ppel[i].first) pel.push_back(f(ppel[i].second)); }
             solver.step(cs, savedCS.data(), cols, pel, dt, P, gd); nCols = cols.size();
+            if (cfg.press_pose && ep.mapped)   // v0.49: Eve's breast dents, shifted with their child bones; recorded as ops so the second pose buffer gets them too
+                for (auto& s : ep.softs)
+                    if (s.boneIdx >= 0 && isBreastSoft(s) && len(s.smooth) > 0.02f)
+                    {
+                        if (s.posSub.empty()) s.posSub = solver.subtreeOf(s.boneIdx);
+                        if (!s.posSub.empty()) solver.applyMove(cs, s.boneIdx, s.posSub, s.smooth);
+                    }
         }
         for (size_t i = 0; i < parts.size(); ++i)
         {   // each mover against Eve and the others
@@ -696,6 +709,7 @@ class SBCollide : public CppUserModBase
             else if (k == L"creature_profile") cfg.creature_profile = x != 0;
             else if (k == L"press_stiff") cfg.press_stiff = x; else if (k == L"press_travel_cm") cfg.press_travel_cm = x;
             else if (k == L"trace") { cfg.trace = x != 0; traceLeft = cfg.trace ? 1800 : 0; }
+            else if (k == L"press_pose") cfg.press_pose = x != 0;
             return true;
         };
         // sanity limits (far above every tuned value): a typo like strength = 1000 is clamped AND reported instead of wrecking the pose
@@ -1389,6 +1403,14 @@ class SBCollide : public CppUserModBase
                 s.smooth = s.smooth + (want - s.smooth) * (1.0f - std::exp(-std::max(dt, 0.0f) * rate));
             }
             float m = len(s.smooth);
+            if (cfg.press_pose && cfg.separation && sepReady && !test && &P == &ep && isBreastSoft(s))
+            {   // v0.49 (KI-1): the dent is applied to the final pose in poseEdit (s.smooth is component space), the game's spring is left alone
+                if (m < 0.05f && (!cfg.press_spring || pm::spring_rest(s.sp, want))) { restore(P, s); continue; }
+                if (s.saved) { V3 sm = s.smooth; pm::Spring sp = s.sp; restore(P, s); s.smooth = sm; s.sp = sp; }   // mode switched on: give the spring node back its stock values
+                if (traceOn) traceBuf += std::format(L" | {} POSE want {:.2f} dent {:.2f} v {:.1f}", s.bone, len(want), m, len(s.sp.v));
+                if (cfg.log) report += std::format(L"{} {:.1f}cm(pose)  ", s.bone, m);
+                continue;
+            }
             if (!ok || (m < 0.05f && (!cfg.press_spring || pm::spring_rest(s.sp, want)))) { restore(P, s); continue; }
             if (!s.saved) { s.sMax = maxd(P, s.off); s.sStiff = stiff(P, s.off); s.saved = true; }
             maxd(P, s.off) = std::max(s.sMax, m + cfg.press_travel_cm);
@@ -1501,7 +1523,7 @@ public:
 
     SBCollide() : CppUserModBase()
     {
-        ModName = STR("SBCollide"); ModVersion = STR("0.48"); ModAuthors = STR("sb-skyrim-anims");
+        ModName = STR("SBCollide"); ModVersion = STR("0.49"); ModAuthors = STR("sb-skyrim-anims");
         ModDescription = STR("Live body collision for Stellar Blade scenes: soft parts give way, bodies lean out of each other");
         // soft areas: sphere center in the PARENT bone's space + p90 radius, measured on CH_P_EVE_InnerSuit (2026-11-23)
         softDefs = {
@@ -1614,7 +1636,7 @@ public:
         {   int bad = 0; for (auto id : hookIds) bad += id == Hook::ERROR_ID;
             if (bad) Output::send<LogLevel::Error>(STR("[SBCollide] ERROR {} of {} hooks failed to register: the mod will do nothing. Host build problem? log: {}\n"), bad, hookIds.size(), logPath);
             else Output::send<LogLevel::Verbose>(STR("[SBCollide] {} hooks registered (actor tick pre, engine tick post, actor tick post) + 5 hotkeys\n"), hookIds.size()); }
-        Output::send<LogLevel::Verbose>(STR("[SBCollide] v0.48 loaded ({}):Ctrl+Shift+F7 collisions, F8 test press, F9 reload config, F10 spine bend test, F11 separation\n"), cfgPath);
+        Output::send<LogLevel::Verbose>(STR("[SBCollide] v0.49 loaded ({}):Ctrl+Shift+F7 collisions, F8 test press, F9 reload config, F10 spine bend test, F11 separation\n"), cfgPath);
     }
 
     static void start_mod_anchor() {}
