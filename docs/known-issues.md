@@ -41,3 +41,13 @@ Next step if A/B point at the press: add a config key for `STIFF_PRESS` (and a l
 - 0.49 `press_pose = 1`: Eve's breasts dent in the final pose (poseEdit), spring untouched. Needs in-game confirmation: shaking gone? dent still looks right? partner contact?
   Set `press_pose = 0` to compare with the old behaviour.
 
+## KI-2: "Failed to load dll ... SBCollide ... error code: 0x7f" (user report 2026-12-02; not a bug, wrong UE4SS build)
+0x7f = ERROR_PROC_NOT_FOUND: main.dll imports 69 functions from UE4SS.dll and the user's build lacks at least one, so Windows refuses to load it;
+the mod never starts and cannot log anything (UE4SS.log has only that one line). Same 69 imports in 0.46 and 0.49, so it is not a regression.
+Checked against real builds on the dev machine (symbols missing / 69): SB-UE4SS 1.3 (tested) 0, public 4.0.0 0, Subverse 0, Palworld 0,
+ChrisR0 Stellar Blade 2025-06 build 16, public 3.0.1 19 (and DragonSword's 3.0.1 19). Missing ones include Hook::RegisterAActorTick{Pre,Post}Callback,
+Hook::UnregisterCallback, UStruct::ForEachPropertyInChain, FUObjectArray::IndexToObject, CppUserModBase::on_cpp_mods_loaded / on_lua_*.
+Reply to the reporter: install SB-UE4SS 1.3 by RevOGUwU (UE4SS.dll 16,173,568 bytes, UE4SS.log "Git SHA #08a0733"). Supporting older builds would mean resolving
+those functions at run time (GetProcAddress) and dropping the actor-tick hooks: not planned. Docs (README, Nexus page) now name this symptom.
+The earlier page claim "UE4SS 4.0.0 compatible" was only a symbol check from v0.40 (65 imports); re-run now for 69: all present, still untested in game, wording softened.
+

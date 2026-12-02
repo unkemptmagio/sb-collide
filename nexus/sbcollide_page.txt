@@ -48,7 +48,7 @@ Performance (measured in game, 0.49, Eve + Tachy): about [b]0.3 ms per frame[/b]
 
 [size=4][b]Requirements[/b][/size]
 [list]
-[*][b]UE4SS: SB-UE4SS 1.3 by RevOGUwU[/b] (the Stellar Blade UE4SS build most mods use). Other UE4SS versions are not supported: the public UE4SS 3.0.1 will not load it.  UE4SS 4.0.0 compatible.
+[*][b]UE4SS: SB-UE4SS 1.3 by RevOGUwU[/b] (the Stellar Blade UE4SS build most mods use). Other UE4SS versions are not supported: the public UE4SS 3.0.1 will not load it.  Public UE4SS 4.0.0 has every function SBCollide needs but was not tested in game.
 [/list]
 
 [size=4][b]Installation[/b][/size]
@@ -94,6 +94,7 @@ The mod keeps its own log: [i]SB/Binaries/Win64/ue4ss/Mods/SBCollide/SBCollide.l
 [*]When it works you see, a few seconds after the game starts: a line saying the host UE4SS is the tested build, a [i]config[/i] line (a mistake in config.txt is named there) and "v0.49 loaded". During play a [i]health[/i] line appears every 30 seconds.
 [*]In a scene, "participants 1" in that line means the partner was found; "participants 0" with a scene running means he was not.
 [*]Look for: "waiting for ...", [b]WARN[/b], [b]EXCEPTION[/b] (an error was caught and counted), [b]DISABLED[/b] (the mod switched itself off after repeated errors; Ctrl+Shift+F7 turns it on again).
+[*]If [i]UE4SS.log[/i] says [b]"Failed to load dll ... SBCollide ... error code: 0x7f"[/b], your UE4SS is not the tested build: a function SBCollide needs is missing from your UE4SS.dll (older Stellar Blade builds such as the 2025 ChrisR0 one, and the public 3.0.1, lack some). SBCollide cannot write a log line then, because it never starts. Install [b]SB-UE4SS 1.3 by RevOGUwU[/b] (UE4SS.dll is 16,173,568 bytes, UE4SS.log shows "Git SHA #08a0733"), or remove SBCollide.
 [*]To report: set [b]log = 1[/b] in config.txt, press Ctrl+Shift+F9, play the scene for about 30 seconds, then post SBCollide.log, the scene (pack and slot number) and what looks wrong. For a breast problem also add [b]trace = 1[/b] and press Ctrl+Shift+F9 again.
 [*]Privacy: the log contains the folder paths of your game (they can include your Windows user name), mod file names and your Windows version, no passwords or account data. Replace the user name with USER before posting if you like.
 [*]Switch the mod off without uninstalling: Ctrl+Shift+F7, or [b]enabled = 0[/b] in config.txt.

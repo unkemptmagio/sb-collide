@@ -34,6 +34,11 @@ In-game cases: `TEST_CASES.md`.
   In a scene "participants 1" means the partner was found; "participants 0" with a scene running means he was not.
   Lines to look for: "waiting for ..." (something has not appeared yet), "WARN ...", "EXCEPTION in ..." (an error was caught and
   counted), "DISABLED: ..." (the mod switched itself off after repeated errors; Ctrl+Shift+F7 turns it on again).
+  If UE4SS.log says "Failed to load dll ... SBCollide ... error code: 0x7f": your UE4SS is not the tested build. 0x7f means a function
+  SBCollide needs is missing from your UE4SS.dll (it needs 69; older Stellar Blade builds such as ChrisR0's 2025 one lack 16, the
+  public 3.0.1 lacks 19). SBCollide cannot write a log line in that case because it never starts. Install SB-UE4SS 1.3 by RevOGUwU
+  (UE4SS.dll is 16,173,568 bytes and UE4SS.log shows "Git SHA #08a0733"), or remove SBCollide. Public UE4SS 4.0.0 has all 69 functions
+  but was not tested in game.
   To report a problem: set log = 1 in config.txt, press Ctrl+Shift+F9, play the scene for about 30 seconds, then attach
   SBCollide.log, tell us the pack and slot number and what looks wrong.
   Privacy: the log contains the folder paths of your game (they can include your Windows user name), mod file names and your
